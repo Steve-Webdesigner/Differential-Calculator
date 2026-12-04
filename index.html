@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DiffCalc: a differentiation calculator that shows every rule, the working, and a live graph of the function, its derivative and its tangent line.">
+    <title>DiffCalc – Differentiation Calculator with Graph</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <header class="app-header">
+        <div class="logo" aria-hidden="true">∂</div>
+        <div>
+            <h1>DiffCalc</h1>
+            <p>Differentiation made visible: rules, working and graphs</p>
+        </div>
+    </header>
+
+    <main class="layout">
+
+        <div class="col col-left">
+
+            <!-- INPUT -->
+            <section class="card" style="order:1">
+
+                <h2>Enter a function</h2>
+
+                <div class="chips" id="examples" aria-label="Examples">
+                    <button type="button" data-example="x³ − 3x">x³ − 3x</button>
+                    <button type="button" data-example="x²+3x+5">x² + 3x + 5</button>
+                    <button type="button" data-example="x·(x+2)">x(x + 2)</button>
+                    <button type="button" data-example="(x²+1)/(x+2)">(x² + 1)/(x + 2)</button>
+                    <button type="button" data-example="(3x+2)⁴">(3x + 2)⁴</button>
+                    <button type="button" data-example="sin(3x+2)">sin(3x + 2)</button>
+                    <button type="button" data-example="x·sin(x)">x sin(x)</button>
+                    <button type="button" data-example="ln(x²+1)">ln(x² + 1)</button>
+                    <button type="button" data-example="x·eˣ">x eˣ</button>
+                    <button type="button" data-example="√(x²+1)">√(x² + 1)</button>
+                    <button type="button" data-example="2^x">2ˣ</button>
+                    <button type="button" data-example="sin(x)/x">sin(x)/x</button>
+                </div>
+
+                <label for="function-input" class="field-label">f(x) =</label>
+                <input type="text" id="function-input" placeholder="e.g. x² + 3x + 5"
+                       autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+
+                <p class="hint">
+                    Type <code>x^2</code> or use the ▢² key. Write brackets for functions, like <code>sin(2x)</code>.
+                    Multiplication can be left out: <code>3x</code>, <code>2sin(x)</code>.
+                </p>
+
+                <div class="keypad" id="keypad" aria-label="Math keys">
+                    <button type="button" data-insert="x">x</button>
+                    <button type="button" data-insert="²">▢²</button>
+                    <button type="button" data-insert="³">▢³</button>
+                    <button type="button" data-insert="^">▢ⁿ</button>
+                    <button type="button" data-insert="√()">√</button>
+                    <button type="button" data-action="backspace" aria-label="Backspace">⌫</button>
+
+                    <button type="button" data-insert="(">(</button>
+                    <button type="button" data-insert=")">)</button>
+                    <button type="button" data-insert="+">+</button>
+                    <button type="button" data-insert="−">−</button>
+                    <button type="button" data-insert="×">×</button>
+                    <button type="button" data-insert="÷">÷</button>
+
+                    <button type="button" data-insert="sin()">sin</button>
+                    <button type="button" data-insert="cos()">cos</button>
+                    <button type="button" data-insert="tan()">tan</button>
+                    <button type="button" data-insert="ln()">ln</button>
+                    <button type="button" data-insert="e^()">eˣ</button>
+                    <button type="button" data-insert="π">π</button>
+                </div>
+
+                <details class="more-keys">
+                    <summary>More functions</summary>
+                    <div class="keypad" id="keypad-more">
+                        <button type="button" data-insert="log()">log</button>
+                        <button type="button" data-insert="abs()">|x|</button>
+                        <button type="button" data-insert="e">e</button>
+                        <button type="button" data-insert="sec()">sec</button>
+                        <button type="button" data-insert="csc()">csc</button>
+                        <button type="button" data-insert="cot()">cot</button>
+                        <button type="button" data-insert="arcsin()">arcsin</button>
+                        <button type="button" data-insert="arccos()">arccos</button>
+                        <button type="button" data-insert="arctan()">arctan</button>
+                        <button type="button" data-insert="sinh()">sinh</button>
+                        <button type="button" data-insert="cosh()">cosh</button>
+                        <button type="button" data-insert="tanh()">tanh</button>
+                    </div>
+                </details>
+
+                <div class="action-row">
+                    <label for="order-select" class="order-label">Derivative:</label>
+                    <select id="order-select">
+                        <option value="1">1st  f′(x)</option>
+                        <option value="2">2nd  f″(x)</option>
+                        <option value="3">3rd  f‴(x)</option>
+                        <option value="4">4th</option>
+                    </select>
+                    <button id="differentiate-btn" class="primary" type="button">Differentiate</button>
+                    <button id="clear-btn" class="ghost" type="button">Clear</button>
+                </div>
+
+                <div id="error-message" role="alert"></div>
+
+                <div id="history" class="chips small" aria-label="Recent functions"></div>
+            </section>
+
+            <!-- RESULT -->
+            <section class="card" style="order:2">
+                <div class="card-head">
+                    <h2>Answer</h2>
+                    <button id="copy-btn" class="ghost small-btn" type="button">Copy</button>
+                </div>
+                <div id="result" aria-live="polite" aria-atomic="true">
+                    <p class="placeholder">Your derivative will appear here.</p>
+                </div>
+            </section>
+
+            <!-- STEPS -->
+            <section class="card" style="order:5">
+                <details class="steps-section" open>
+                    <summary>Step-by-step working</summary>
+                    <div id="steps" aria-live="polite"></div>
+                </details>
+            </section>
+
+        </div>
+
+        <div class="col col-right">
+
+            <!-- GRAPH -->
+            <section class="card" style="order:3">
+
+                <h2>Graph</h2>
+
+                <canvas id="graph" tabindex="0" role="img"
+                        aria-label="Graph of the function and its derivative. Use arrow keys to move and plus or minus to zoom."></canvas>
+
+                <div class="toggles">
+                    <label class="toggle f"><input type="checkbox" id="tgl-f" checked><span class="swatch"></span>f(x)</label>
+                    <label class="toggle d1"><input type="checkbox" id="tgl-d1" checked><span class="swatch"></span>f′(x)</label>
+                    <label class="toggle d2"><input type="checkbox" id="tgl-d2"><span class="swatch"></span>f″(x)</label>
+                    <label class="toggle tan"><input type="checkbox" id="tgl-tangent" checked><span class="swatch"></span>Tangent</label>
+                    <label class="toggle tri"><input type="checkbox" id="tgl-triangle"><span class="swatch"></span>Rise / run</label>
+                    <label class="toggle pts"><input type="checkbox" id="tgl-points" checked><span class="swatch"></span>Turning points</label>
+                </div>
+
+                <div class="slider-row">
+                    <label for="x-slider">Move the point:</label>
+                    <input type="range" id="x-slider" min="-6" max="6" step="0.02" value="1">
+                </div>
+
+                <div class="view-buttons">
+                    <button type="button" id="zoom-in" class="ghost small-btn" aria-label="Zoom in">＋</button>
+                    <button type="button" id="zoom-out" class="ghost small-btn" aria-label="Zoom out">−</button>
+                    <button type="button" id="equal-scale" class="ghost small-btn">1 : 1 scale</button>
+                    <button type="button" id="reset-view" class="ghost small-btn">Reset view</button>
+                    <span class="hint inline">Drag to move, scroll or pinch to zoom.</span>
+                </div>
+
+                <div id="readout" class="readout" aria-live="polite"></div>
+                <div id="stationary-list" class="stationary"></div>
+            </section>
+
+            <!-- POINT CHECK -->
+            <section class="card" style="order:4">
+                <h2>Check at a point</h2>
+                <p class="hint">Type a value of x (such as 2, −1.5 or π/2) or move the slider above. The exact derivative is compared with a numerical estimate.</p>
+
+                <div class="point-row">
+                    <label for="point-input">x =</label>
+                    <input type="text" id="point-input" placeholder="e.g. 2"
+                           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+                    <button id="compare-btn" class="primary" type="button">Check</button>
+                </div>
+
+                <div id="compare-result" aria-live="polite"></div>
+            </section>
+
+        </div>
+
+        <!-- GUIDE -->
+        <section class="card guide" style="order:6">
+            <details>
+                <summary>Rules cheat-sheet and typing guide</summary>
+                <div class="guide-grid">
+                    <div>
+                        <h3>The rules DiffCalc uses</h3>
+                        <ul>
+                            <li><strong>Constant:</strong> d/dx[c] = 0 and d/dx[x] = 1</li>
+                            <li><strong>Power rule:</strong> d/dx[xⁿ] = n·xⁿ⁻¹</li>
+                            <li><strong>Constant multiple:</strong> d/dx[c·f] = c·f′</li>
+                            <li><strong>Sum / difference:</strong> differentiate each term</li>
+                            <li><strong>Product rule:</strong> (uv)′ = u′v + uv′</li>
+                            <li><strong>Quotient rule:</strong> (u/v)′ = (vu′ − uv′) / v²</li>
+                            <li><strong>Chain rule:</strong> d/dx[f(u)] = f′(u)·u′</li>
+                            <li><strong>Exponentials:</strong> (eᵘ)′ = eᵘ·u′ and (aᵘ)′ = aᵘ·ln a·u′</li>
+                            <li><strong>Variable power:</strong> (uᵛ)′ = uᵛ(v′ ln u + v u′/u)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>How to type</h3>
+                        <ul>
+                            <li><code>x²</code> or <code>x^2</code> – powers</li>
+                            <li><code>3x</code>, <code>2sin(x)</code> – multiplication can be left out</li>
+                            <li><code>e^(2x)</code> or <code>exp(2x)</code> – exponential</li>
+                            <li><code>√(x+1)</code> or <code>sqrt(x+1)</code> – square root</li>
+                            <li><code>ln(x)</code> natural log, <code>log(x)</code> base 10</li>
+                            <li><code>arcsin(x)</code> – inverse functions</li>
+                            <li><code>|x|</code> or <code>abs(x)</code> – absolute value</li>
+                            <li>Only <strong>x</strong> is the variable.</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <p>DiffCalc &copy; 2026 · Built to make differential calculus easier to see and understand.</p>
+    </footer>
+
+</div>
+
+<script src="engine.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
