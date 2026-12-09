@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="DiffCalc: a differentiation calculator that shows every rule, the working, and a live graph of the function, its derivative and its tangent line.">
     <title>DiffCalc – Differentiation Calculator with Graph</title>
+    <script>
+        try {
+            var savedTheme = localStorage.getItem("diffcalc-theme");
+            if (savedTheme === "light" || savedTheme === "dark") {
+                document.documentElement.setAttribute("data-theme", savedTheme);
+            }
+        } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +25,7 @@
             <h1>DiffCalc</h1>
             <p>Differentiation made visible: rules, working and graphs</p>
         </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Change theme: Auto"><span id="theme-icon" aria-hidden="true">◐</span><span id="theme-label">Auto</span></button>
     </header>
 
     <main class="layout">
@@ -190,7 +199,7 @@
                 <summary>Rules cheat-sheet and typing guide</summary>
                 <div class="guide-grid">
                     <div>
-                        <h3>The rules DiffCalc uses</h3>
+h3>The rules DiffCalc uses</h3>
                         <ul>
                             <li><strong>Constant:</strong> d/dx[c] = 0 and d/dx[x] = 1</li>
                             <li><strong>Power rule:</strong> d/dx[xⁿ] = n·xⁿ⁻¹</li>
@@ -233,3 +242,4 @@
 <script src="app.js"></script>
 </body>
 </html>
+                    

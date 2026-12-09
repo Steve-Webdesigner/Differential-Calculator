@@ -30,6 +30,49 @@
     const state = { tree: null, d1: null, d2: null, results: [], copyText: "", a: null };
 
     const LABELS = ["f′(x)", "f″(x)", "f‴(x)", "f⁗(x)"];
+    const THEMES = ["auto", "light", "dark"];
+    const THEME_LABELS = { auto: "Auto", light: "Light", dark: "Dark" };
+    const THEME_ICONS = { auto: "◐", light: "☀", dark: "☾" };
+    const themeToggle = $("theme-toggle");
+    const themeIcon = $("theme-icon");
+    const themeLabel = $("theme-label");
+
+    function loadTheme() {
+        try {
+            const theme = localStorage.getItem("diffcalc-theme");
+            return theme === "light" || theme === "dark" ? theme : "auto";
+        } catch (e) {
+            return "auto";
+        }
+    }
+
+    function updateThemeButton(theme) {
+        themeIcon.textContent = THEME_ICONS[theme];
+        themeLabel.textContent = THEME_LABELS[theme];
+        themeToggle.setAttribute("aria-label", "Change theme: " + THEME_LABELS[theme]);
+    }
+
+    function redrawForTheme() {
+        requestAnimationFrame(function () { Graph.redraw(); });
+    }
+
+    let currentTheme = loadTheme();
+    if (currentTheme === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", currentTheme);
+    updateThemeButton(currentTheme);
+
+    themeToggle.addEventListener("click", function () {
+        currentTheme = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
+        if (currentTheme === "auto") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", currentTheme);
+        try { localStorage.setItem("diffcalc-theme", currentTheme); } catch (e) {}
+        updateThemeButton(currentTheme);
+        redrawForTheme();
+    });
+
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+        if (currentTheme === "auto") redrawForTheme();
+    });
 
     /* ---------- small helpers ---------- */
 

@@ -106,14 +106,14 @@ const Graph = (function () {
         ctx.fillText("y", clamp(axisX + 6, 4, W - 12), 12);
     }
 
-    function plot(tree, colour, width) {
+    function plot(tree, colour, width, dashed) {
 
         if (!tree) return;
 
         ctx.beginPath();
         ctx.strokeStyle = colour;
         ctx.lineWidth = width;
-        ctx.setLineDash([]);
+        ctx.setLineDash(dashed ? [7, 5] : []);
 
         let pen = false;
         let previous = 0;
@@ -292,7 +292,7 @@ const Graph = (function () {
             return;
         }
 
-        if (show.d2) plot(trees.d2, color("--c-d2"), 2);
+        if (show.d2) plot(trees.d2, color("--c-d2"), 2, true);
         if (show.d1) plot(trees.d1, color("--c-d1"), 2);
         if (show.f) plot(trees.f, color("--c-f"), 2.5);
 
